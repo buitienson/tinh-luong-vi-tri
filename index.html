@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Tính lương theo vị trí</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="khung dau">
+    <div>
+      <h1>Tính lương theo vị trí</h1>
+      <p id="nguon" class="mo"></p>
+    </div>
+    <div class="nut-dau">
+      <label class="nut chinh" for="file">Mở file Excel</label>
+      <input type="file" id="file" accept=".xlsx" class="an-mat">
+      <button class="nut" id="xuat" type="button">Xuất Excel</button>
+    </div>
+  </div>
+  <nav class="khung" role="tablist" aria-label="Nội dung">
+    <button role="tab" id="tab-tinh" aria-controls="p-tinh">Từng người</button>
+    <button role="tab" id="tab-ds" aria-controls="p-ds">Cả danh sách</button>
+    <button role="tab" id="tab-ts" aria-controls="p-ts">Tham số</button>
+    <button role="tab" id="tab-dc" aria-controls="p-dc" hidden>Đối chiếu</button>
+  </nav>
+</header>
+<p id="bao" class="khung" role="status"></p>
+<main class="khung">
+  <section id="p-tinh" role="tabpanel" aria-labelledby="tab-tinh"></section>
+  <section id="p-ds" role="tabpanel" aria-labelledby="tab-ds" hidden></section>
+  <section id="p-ts" role="tabpanel" aria-labelledby="tab-ts" hidden></section>
+  <section id="p-dc" role="tabpanel" aria-labelledby="tab-dc" hidden></section>
+</main>
+<script src="tinh.js"></script>
+<script src="mau.js"></script>
+<script src="xlsx.js"></script>
+<script src="nap.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
