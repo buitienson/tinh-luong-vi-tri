@@ -75,6 +75,6 @@ const Tinh = (() => {
     return t;
   }
 
-  return { chuan, bac, phanSP, tinh, cong, khoi, timViTri };
+  return { chuan, bac, phanTG, phanSP, tinh, cong, khoi, timViTri };
 })();
 if (typeof module !== 'undefined') module.exports = Tinh;

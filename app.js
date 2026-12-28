@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const { tinh, cong, khoi, chuan, phanSP } = Tinh, $ = s => document.querySelector(s);
+  const { tinh, cong, khoi, chuan, phanTG, phanSP } = Tinh, $ = s => document.querySelector(s);
   const TRINH_DO = ['Đại học', 'Thạc sỹ', 'Tiến sỹ', 'Phó giáo sư', 'Giáo sư'];
   const TEN_NC = { gs: 'Giáo sư', pgs: 'Phó giáo sư', tsChinh: 'Giảng viên chính, tiến sỹ', ts: 'Giảng viên, tiến sỹ', thsChinh: 'Giảng viên chính, thạc sỹ', ths: 'Giảng viên, thạc sỹ' };
   const TEN_CD = { ts: 'Tiến sỹ', pgs: 'Phó giáo sư', gs: 'Giáo sư' };
@@ -59,12 +59,16 @@
     const h = (ten, v, ct, lop) => `<tr class="${lop || ''}"><th scope="row">${ten}${ct ? `<small>${ct}</small>` : ''}</th><td>${tien(v)}</td></tr>`;
     const he = [1 + n.thamNien + (n.nhaGiao ? p.pcNhaGiao : 0)];
     const ss = (ten, m, c, l, lop) => `<tr class="${lop || ''}"><th scope="row">${ten}</th><td>${tien(m)}</td><td>${tien(c)}</td><td>${lech(l)}</td></tr>`;
-    const c = r.cuNam, nam = (ten, m, cu, lop) => ss(ten, m, cu, m - cu, lop);
+    const c = r.cuNam, nam = (ten, m, cu, lop) => ss(ten, m, cu, m - cu, lop), g = p.dgNCVuot * 12;
+    // Trừ định mức nhiều nhất bằng tổng tiền sản phẩm, để cộng dọc khớp phần vượt.
+    const sp = n.sanPham?.length ? `<div class="o"><table class="so-nam"><caption>Tiền bài báo, sáng chế, cả năm</caption><thead><tr><th scope="col">Đồng/năm</th><th scope="col">Mới</th><th scope="col">Cũ</th><th scope="col">Chênh lệch</th></tr></thead><tbody>
+      ${n.sanPham.map(s => nam(ne(s.ten), phanSP(s, p) * g, (s.hoTro || 0) * phanTG(s, p))).join('')}${nam('Trừ phần trong định mức', (r.hsNCVuot - r.hsNCNam) * g, 0)}${nam('Cộng', r.vuotNC * 12, c.sanPham, 'dam')}</tbody></table></div>
+` : '';
     $('#kq').innerHTML = `<div class="o"><table class="so-nam"><caption>So hai quy định, cả năm</caption><thead><tr><th scope="col">Đồng/năm</th><th scope="col">Mới</th><th scope="col">Cũ</th><th scope="col">Chênh lệch</th></tr></thead><tbody>
-      ${nam('Lương cơ bản', r.luongCB * 12, r.luongCB * 12)}${nam('Giảng dạy', (r.gd + r.vuotGD) * 12, r.cu.gd * 12 + c.vuotGD)}${nam('Nghiên cứu, bài báo, sáng chế', (r.nc + r.vuotNC) * 12, r.cu.nc * 12 + c.sanPham)}${nam('Phục vụ, quản lý', r.pv * 12, r.cu.pv * 12)}${nam('Chức danh', r.cd * 12, r.cu.cd * 12)}${r.coBoSung ? nam('Thu nhập bổ sung', r.boSung, c.boSung) : ''}
+      ${nam('Lương cơ bản', r.luongCB * 12, r.luongCB * 12)}${nam('Giảng dạy', (r.gd + r.vuotGD) * 12, r.cu.gd * 12 + c.vuotGD)}${nam('Nghiên cứu trong định mức', r.nc * 12, r.cu.nc * 12)}${nam('Tiền bài báo, sáng chế', r.vuotNC * 12, c.sanPham)}${nam('Phục vụ, quản lý', r.pv * 12, r.cu.pv * 12)}${nam('Chức danh', r.cd * 12, r.cu.cd * 12)}${r.coBoSung ? nam('Thu nhập bổ sung', r.boSung, c.boSung) : ''}
       ${nam('Tổng năm', r.moiNam, c.tong, 'dam')}${nam('Bình quân tháng', r.moiNam / 12, c.tong / 12, 'dam')}
       </tbody></table></div>
-      <div class="o"><table><caption>Lương một tháng theo quy định mới, đồng</caption><tbody>
+      ${sp}      <div class="o"><table><caption>Lương một tháng theo quy định mới, đồng</caption><tbody>
       ${h('Lương cơ bản', r.luongCB, `(${hs(n.heSoLuong)} + ${hs(n.pcChucVu)}) × ${tien(p.luongCoSo)} × ${hs(he[0])}`)}
       ${h('Giảng dạy', r.gd, `${hs(r.gioGD)} giờ × ${tien(p.dgGio)}`)}
       ${h('Nghiên cứu', r.nc, `${hs(r.hsNC)} × ${tien(p.dgNC)}`)}
