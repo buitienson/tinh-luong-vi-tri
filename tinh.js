@@ -46,15 +46,23 @@ const Tinh = (() => {
     r.nam = r.tong * 12;
     r.boSung = so(n.hkpi) * (r.gd + r.nc + r.pv + r.vuot) * 12;
     const c = n.cu || {};
-    r.cu = { gd: so(c.gd), nc: so(c.nc), pv: so(c.pv), cd: so(c.cd) };
+    // Quy định cũ: có hệ số quản lý hoặc đơn giá giờ hành chính thì tính theo ngày công, không thì lấy số nhập tay.
+    const ngay = so(p.ngayCongNam) / 12;
+    r.cu = { gd: so(c.gd), nc: so(c.nc), pv: c.heSoQL ? c.heSoQL * so(p.dgQL) * ngay : c.dgHC ? c.dgHC * 8 * ngay : so(c.pv), cd: so(c.cd) };
     r.cu.tangThem = r.cu.gd + r.cu.nc + r.cu.pv + r.cu.cd;
     r.cu.tong = r.cu.tangThem + r.luongCB;
     r.chenh = { gd: r.gd - r.cu.gd, nc: r.nc - r.cu.nc, pv: r.pv - r.cu.pv, cd: r.cd - r.cu.cd, tong: r.tangThem - r.cu.tangThem };
+    // Nhận hằng tháng: không gồm nghiên cứu vượt, khoản này quyết toán cuối năm.
+    r.thang = r.trongDM + r.vuotGD;
+    r.cuVuotGD = n.quanLy ? 0 : so(n.gioVuot) * so(p.dgGioCu);
+    r.cuThang = r.cu.tong + r.cuVuotGD;
+    r.baoHiem = (so(n.heSoLuong) + so(n.pcChucVu)) * p.luongCoSo * (1 + so(n.thamNien)) * so(p.tyLeBH);
+    r.baoHiem = Math.round(r.baoHiem / 100) * 100; // bảng lương làm tròn trăm đồng
     // Cả năm, cùng số liệu theo hai quy định. Quy định cũ hỗ trợ từng sản phẩm một lần; cấp quản lý không có tiền giờ giảng.
     // Chưa có mức thu nhập bổ sung cũ thì không cộng khoản này ở cả hai bên.
     r.coBoSung = so(c.boSung) > 0;
     r.moiNam = r.nam + (r.coBoSung ? r.boSung : 0);
-    r.cuNam = { luong: r.cu.tong * 12, vuotGD: n.quanLy ? 0 : so(n.gioVuot) * so(p.dgGioCu) * 12, sanPham: (n.sanPham || []).reduce((t, s) => t + so(s.hoTro) * phanTG(s, p), 0), boSung: so(c.boSung) };
+    r.cuNam = { luong: r.cu.tong * 12, vuotGD: r.cuVuotGD * 12, sanPham: (n.sanPham || []).reduce((t, s) => t + so(s.hoTro) * phanTG(s, p), 0), boSung: so(c.boSung) };
     r.cuNam.tong = r.cuNam.luong + r.cuNam.vuotGD + r.cuNam.sanPham + r.cuNam.boSung;
     r.chenhNam = r.moiNam - r.cuNam.tong;
     return r;

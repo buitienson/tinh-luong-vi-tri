@@ -61,7 +61,7 @@ const Nap = (() => {
     const thamSo = {
       luongCoSo: hs.coSo[0], pcNhaGiao: Math.max(1, ...hL.ds.map(i => L.so('AC' + i))) - 1,
       dgGio: L.so('L2'), dgNC: L.so('N2'), dgGioVuot: L.so('V2'), dgNCVuot: L.so('X2'),
-      soThang: hs.soThang, gioHC: hs.gioHC, phanChinh: MAU.thamSo.phanChinh, heSoNC: hs.heSoNC, luongCD, luongCDCu, viTri,
+      tyLeBH: 11 / 100, soThang: hs.soThang, gioHC: hs.gioHC, phanChinh: MAU.thamSo.phanChinh, heSoNC: hs.heSoNC, luongCD, luongCDCu, viTri,
     };
     const nguoi = hL.ds.map(i => Object.assign(docNguoi(L, i, 'AC', 'AD'), { hang: i, gioVuot: L.so('U' + i), hsNCVuot: L.so('W' + i), hkpi: L.so('AA' + i) }));
     if (sh.soSanh) thamSo.dgGioCu = sh.soSanh.so('AG2');

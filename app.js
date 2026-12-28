@@ -48,7 +48,7 @@
         </div>
         <fieldset><legend>Vượt định mức trong tháng</legend><div class="luoi">${oSo(d + 'gioVuot', 'h', 'Giờ giảng đã quy đổi')}${n.sanPham?.length ? '' : oSo(d + 'hsNCVuot', 'h', 'Hệ số nghiên cứu')}</div></fieldset>
         <fieldset><legend>Bài báo, sáng chế trong năm</legend>${(n.sanPham || []).map((s, i) => `<div class="sp"><label class="tr ten-sp">Sản phẩm ${i + 1}<input type="text" data-sp="${i}" value="${ne(s.ten)}"></label>${oSo(`${d}sanPham.${i}.heSo`, 'h', 'Hệ số')}${oSo(`${d}sanPham.${i}.tacGia`, 'h', 'Số tác giả')}${oSo(`${d}sanPham.${i}.hoTro`, 't', 'Hỗ trợ theo quy định cũ')}<label class="danh"><input type="checkbox" data-chinh="${i}"${s.chinh ? ' checked' : ''}>Tác giả chính</label><button class="lien" type="button" data-bo-sp="${i}" aria-label="Bỏ ${ne(s.ten)}">Bỏ</button></div>`).join('')}<button class="nut" type="button" id="them-sp">Thêm sản phẩm</button></fieldset>
-        <fieldset><legend>Quy định cũ, đồng/tháng</legend><div class="luoi">${oSo(d + 'cu.gd', 't', 'Giảng dạy')}${oSo(d + 'cu.nc', 't', 'Nghiên cứu')}${oSo(d + 'cu.pv', 't', 'Phục vụ')}${oSo(d + 'cu.cd', 't', 'Chức danh')}${oSo(d + 'cu.boSung', 't', 'Bổ sung cả năm')}</div></fieldset>
+        <fieldset><legend>Quy định cũ, đồng/tháng</legend><div class="luoi">${oSo(d + 'cu.gd', 't', 'Giảng dạy')}${oSo(d + 'cu.nc', 't', 'Nghiên cứu')}${n.cu.heSoQL ? oSo(d + 'cu.heSoQL', 'h', 'Hệ số quản lý') : n.cu.dgHC ? oSo(d + 'cu.dgHC', 't', 'Đơn giá giờ hành chính') : oSo(d + 'cu.pv', 't', 'Phục vụ')}${oSo(d + 'cu.cd', 't', 'Chức danh')}${oSo(d + 'cu.boSung', 't', 'Bổ sung cả năm')}${n.cu.heSoQL || n.cu.dgHC ? oSo('thamSo.ngayCongNam', 'h', 'Ngày công cả năm') : ''}</div></fieldset>
       </form><div id="kq"></div></div>`;
     veKQ();
   }
@@ -59,41 +59,46 @@
     const h = (ten, v, ct, lop) => `<tr class="${lop || ''}"><th scope="row">${ten}${ct ? `<small>${ct}</small>` : ''}</th><td>${tien(v)}</td></tr>`;
     const he = [1 + n.thamNien + (n.nhaGiao ? p.pcNhaGiao : 0)];
     const ss = (ten, m, c, l, lop) => `<tr class="${lop || ''}"><th scope="row">${ten}</th><td>${tien(m)}</td><td>${tien(c)}</td><td>${lech(l)}</td></tr>`;
-    const c = r.cuNam, nam = (ten, m, cu, lop) => ss(ten, m, cu, m - cu, lop), g = p.dgNCVuot * 12;
-    // Trừ định mức nhiều nhất bằng tổng tiền sản phẩm, để cộng dọc khớp phần vượt.
-    const sp = n.sanPham?.length ? `<div class="o"><table class="so-nam"><caption>Tiền bài báo, sáng chế, cả năm</caption><thead><tr><th scope="col">Đồng/năm</th><th scope="col">Mới</th><th scope="col">Cũ</th><th scope="col">Chênh lệch</th></tr></thead><tbody>
-      ${n.sanPham.map(s => nam(ne(s.ten), phanSP(s, p) * g, (s.hoTro || 0) * phanTG(s, p))).join('')}${nam('Trừ phần trong định mức', (r.hsNCVuot - r.hsNCNam) * g, 0)}${nam('Cộng', r.vuotNC * 12, c.sanPham, 'dam')}</tbody></table></div>
-` : '';
-    $('#kq').innerHTML = `<div class="o"><table class="so-nam"><caption>So hai quy định, cả năm</caption><thead><tr><th scope="col">Đồng/năm</th><th scope="col">Mới</th><th scope="col">Cũ</th><th scope="col">Chênh lệch</th></tr></thead><tbody>
-      ${nam('Lương cơ bản', r.luongCB * 12, r.luongCB * 12)}${nam('Giảng dạy', (r.gd + r.vuotGD) * 12, r.cu.gd * 12 + c.vuotGD)}${nam('Nghiên cứu trong định mức', r.nc * 12, r.cu.nc * 12)}${nam('Tiền bài báo, sáng chế', r.vuotNC * 12, c.sanPham)}${nam('Phục vụ, quản lý', r.pv * 12, r.cu.pv * 12)}${nam('Chức danh', r.cd * 12, r.cu.cd * 12)}${r.coBoSung ? nam('Thu nhập bổ sung', r.boSung, c.boSung) : ''}
-      ${nam('Tổng năm', r.moiNam, c.tong, 'dam')}${nam('Bình quân tháng', r.moiNam / 12, c.tong / 12, 'dam')}
+    const c = r.cuNam, so2 = (ten, m, cu, lop) => ss(ten, m, cu, m - cu, lop), g = p.dgNCVuot * 12, sp = n.sanPham || [];
+    const dau = (ten, dv) => `<div class="o"><table class="so-nam"><caption>${ten}</caption><thead><tr><th scope="col">${dv}</th><th scope="col">Mới</th><th scope="col">Cũ</th><th scope="col">Chênh lệch</th></tr></thead><tbody>`;
+    const bs = r.coBoSung ? r.boSung : 0;
+    $('#kq').innerHTML = `${dau('Lương nhận hằng tháng', 'Đồng/tháng')}
+      ${so2('Lương cơ bản', r.luongCB, r.luongCB)}${so2('Giảng dạy', r.gd + r.vuotGD, r.cu.gd + r.cuVuotGD)}${so2('Nghiên cứu trong định mức', r.nc, r.cu.nc)}${so2('Phục vụ, quản lý', r.pv, r.cu.pv)}${so2('Chức danh', r.cd, r.cu.cd)}
+      ${so2('Cộng', r.thang, r.cuThang, 'dam')}${so2('Trừ bảo hiểm, công đoàn', -r.baoHiem, -r.baoHiem)}${so2('Còn nhận, chưa trừ thuế', r.thang - r.baoHiem, r.cuThang - r.baoHiem, 'dam')}
       </tbody></table></div>
-      ${sp}      <div class="o"><table><caption>Lương một tháng theo quy định mới, đồng</caption><tbody>
+      ${dau('Tiền trả theo năm', 'Đồng/năm')}
+      ${sp.map(s => so2(ne(s.ten), phanSP(s, p) * g, (s.hoTro || 0) * phanTG(s, p))).join('')}${sp.length ? so2('Trừ phần trong định mức', (r.hsNCVuot - r.hsNCNam) * g, 0) : r.vuotNC ? so2('Nghiên cứu vượt định mức', r.vuotNC * 12, 0) : ''}${r.coBoSung ? so2('Thu nhập bổ sung', r.boSung, c.boSung) : ''}
+      ${so2('Cộng', r.vuotNC * 12 + bs, c.sanPham + c.boSung, 'dam')}
+      </tbody></table></div>
+      ${dau('Tổng cả năm, trước khấu trừ', 'Đồng/năm')}
+      ${so2('Lương 12 tháng', r.thang * 12, r.cuThang * 12)}${so2('Tiền trả theo năm', r.vuotNC * 12 + bs, c.sanPham + c.boSung)}${so2('Tổng năm', r.moiNam, c.tong, 'dam')}
+      </tbody></table></div>
+      <div class="o"><table><caption>Lương một tháng theo quy định mới, đồng</caption><tbody>
       ${h('Lương cơ bản', r.luongCB, `(${hs(n.heSoLuong)} + ${hs(n.pcChucVu)}) × ${tien(p.luongCoSo)} × ${hs(he[0])}`)}
       ${h('Giảng dạy', r.gd, `${hs(r.gioGD)} giờ × ${tien(p.dgGio)}`)}
       ${h('Nghiên cứu', r.nc, `${hs(r.hsNC)} × ${tien(p.dgNC)}`)}
       ${h('Phục vụ', r.pv, `${hs(r.gioPV)} giờ × ${hs(r.hsPV)} × ${tien(p.dgGio)}`)}
       ${h('Chức danh', r.cd)}
-      ${h('Trong định mức', r.trongDM, '', 'dam')}
-      ${h('Giảng dạy vượt định mức', r.vuotGD, n.gioVuot ? `${hs(n.gioVuot)} giờ × ${tien(p.dgGioVuot)}` : '')}
-      ${h('Nghiên cứu vượt định mức', r.vuotNC, r.hsNCNam !== null ? `(${n.sanPham.map(s => hs(phanSP(s, p))).join(' + ')} − ${hs(r.hsNC)}) × ${tien(p.dgNCVuot)}` : n.hsNCVuot ? `${hs(n.hsNCVuot)} × ${tien(p.dgNCVuot)}` : '')}
-      ${h('Tổng tháng', r.tong, '', 'tong')}${h('Tổng năm', r.nam, '', 'dam')}
-      ${h('Thu nhập bổ sung cả năm', r.boSung, 'Chưa cộng vào tổng năm')}
-      </tbody></table>${r.thieuViTri ? `<p class="am">Không có vị trí “${ne(r.thieuViTri)}” trong bảng tham số.</p>` : ''}</div>
-      <div class="o"><table><caption>So hai quy định, một tháng trong định mức</caption><thead><tr><th scope="col">Đồng/tháng</th><th scope="col">Mới</th><th scope="col">Cũ</th><th scope="col">Chênh lệch</th></tr></thead><tbody>
-      ${ss('Lương cơ bản', r.luongCB, r.luongCB, 0)}${ss('Giảng dạy', r.gd, r.cu.gd, r.chenh.gd)}${ss('Nghiên cứu', r.nc, r.cu.nc, r.chenh.nc)}${ss('Phục vụ', r.pv, r.cu.pv, r.chenh.pv)}${ss('Chức danh', r.cd, r.cu.cd, r.chenh.cd)}
-      ${ss('Một tháng', r.trongDM, r.cu.tong, r.chenh.tong, 'dam')}<tr class="dam"><th scope="row" colspan="3">Chênh lệch một năm</th><td>${lech(r.chenh.tong * 12)}</td></tr>
-      </tbody></table></div><div class="day"><span>Tổng tháng</span><span>${tien(r.tong)} đ</span></div>`;
+            ${h('Giảng dạy vượt định mức', r.vuotGD, n.gioVuot ? `${hs(n.gioVuot)} giờ × ${tien(p.dgGioVuot)}` : '')}
+      ${h('Cộng hằng tháng', r.thang, '', 'tong')}
+      ${r.vuotNC ? h('Nghiên cứu vượt định mức, cả năm', r.vuotNC * 12, `${r.hsNCNam !== null ? `(${sp.map(s => hs(phanSP(s, p))).join(' + ')} − ${hs(r.hsNC)})` : hs(n.hsNCVuot)} × ${tien(p.dgNCVuot)} × 12 tháng`) : ''}
+      ${h('Thu nhập bổ sung cả năm', r.boSung)}
+      </tbody></table>${r.thieuViTri ? `<p class="am">Không có vị trí “${ne(r.thieuViTri)}” trong bảng tham số.</p>` : ''}</div>${n.cu.heSoQL || n.cu.dgHC ? `<div class="o"><table><caption>Lương một tháng theo quy định cũ, đồng</caption><tbody>
+      ${h('Lương cơ bản', r.luongCB, `(${hs(n.heSoLuong)} + ${hs(n.pcChucVu)}) × ${tien(p.luongCoSo)} × ${hs(he[0])}`)}
+      ${h(n.cu.heSoQL ? 'Quản lý' : 'Phục vụ', r.cu.pv, n.cu.heSoQL ? `${hs(n.cu.heSoQL)} × ${tien(p.dgQL)} × ${hs(p.ngayCongNam)} ngày ÷ 12` : `${tien(n.cu.dgHC)} × 8 giờ × ${hs(p.ngayCongNam)} ngày ÷ 12`)}
+      ${r.cu.gd + r.cuVuotGD ? h('Giảng dạy', r.cu.gd + r.cuVuotGD) : ''}${r.cu.nc ? h('Nghiên cứu', r.cu.nc) : ''}${h('Chức danh', r.cu.cd)}
+      ${h('Cộng hằng tháng', r.cuThang, '', 'tong')}
+      </tbody></table></div>` : ''}<div class="day"><span>Hằng tháng</span><span>${tien(r.thang)} đ</span></div>`;
   }
 
   function veDS() {
     const kq = S.nguoi.map(n => tinh(n, S.thamSo)), t = cong(kq);
     const o = r => [r.luongCB, r.gd, r.nc, r.pv, r.cd, r.vuot, r.tong, r.nam, r.boSung].map(v => `<td>${tien(v)}</td>`).join('') + `<td>${lech(r.chenh.tong)}</td>`;
-    const dau = c => `<thead><tr><th scope="col">${c}</th>${['Lương cơ bản', 'Giảng dạy', 'Nghiên cứu', 'Phục vụ', 'Chức danh', 'Vượt định mức', 'Tổng tháng', 'Tổng năm', 'Bổ sung cả năm', 'Chênh so với cũ'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead>`;
+    const dau = c => `<thead><tr><th scope="col">${c}</th>${['Lương cơ bản', 'Giảng dạy', 'Nghiên cứu', 'Phục vụ', 'Chức danh', 'Vượt định mức', 'Tổng kể cả vượt', 'Tổng năm', 'Bổ sung cả năm', 'Chênh so với cũ'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead>`;
     const nhom = ['Quản lý', 'Giảng dạy', 'Chuyên viên'].map(k => [k, kq.filter((_, i) => khoi(S.nguoi[i]) === k)]).filter(x => x[1].length);
-    const hang = (ten, m, c, dam) => `<tr${dam ? ' class="dam"' : ''}><td class="xuong">${ten}</td><td>${tien(m)}</td><td>${tien(c)}</td><td>${lech(m - c)}</td><td>${lech((m - c) / 12)}</td></tr>`, tg = f => kq.reduce((x, r) => x + f(r), 0);
-    $('#p-ds').innerHTML = `<div class="o cuon"><table><caption>So hai quy định, đồng/năm</caption><thead><tr><th scope="col">Họ và tên</th><th scope="col">Mới</th><th scope="col">Cũ</th><th scope="col">Chênh lệch</th><th scope="col">Chênh bình quân tháng</th></tr></thead><tbody>
-      ${S.nguoi.map((n, i) => hang(ne(n.ten), kq[i].moiNam, kq[i].cuNam.tong)).join('')}${S.khongCong ? '' : hang('Tổng cộng', tg(r => r.moiNam), tg(r => r.cuNam.tong), true)}</tbody></table></div>
+const hang = (ten, a, b, m, c, dam) => `<tr${dam ? ' class="dam"' : ''}><td class="xuong">${ten}</td><td>${tien(a)}</td><td>${tien(b)}</td><td>${lech(a - b)}</td><td>${tien(m)}</td><td>${tien(c)}</td><td>${lech(m - c)}</td></tr>`, tg = f => kq.reduce((x, r) => x + f(r), 0);
+    $('#p-ds').innerHTML = `<div class="o cuon"><table><caption>So hai quy định, đồng</caption><thead><tr><th scope="col">Họ và tên</th><th scope="col">Hằng tháng, mới</th><th scope="col">Hằng tháng, cũ</th><th scope="col">Chênh tháng</th><th scope="col">Cả năm, mới</th><th scope="col">Cả năm, cũ</th><th scope="col">Chênh năm</th></tr></thead><tbody>
+      ${S.nguoi.map((n, i) => hang(ne(n.ten), kq[i].thang, kq[i].cuThang, kq[i].moiNam, kq[i].cuNam.tong)).join('')}${S.khongCong ? '' : hang('Tổng cộng', tg(r => r.thang), tg(r => r.cuThang), tg(r => r.moiNam), tg(r => r.cuNam.tong), true)}</tbody></table></div>
       <div class="o cuon"><table><caption>Từng người, đồng/tháng</caption>${dau('Họ và tên')}<tbody>
       ${S.nguoi.map((n, i) => `<tr><td class="xuong ten"><button class="lien" type="button" data-ai="${i}">${ne(n.ten)}</button><small>${ne(n.chucVu || n.chucDanh)}</small></td>${o(kq[i])}</tr>`).join('')}
       ${S.khongCong ? '' : `<tr class="dam"><td>Tổng cộng</td>${o(t)}</tr>`}</tbody></table></div>
@@ -101,7 +106,7 @@
   }
 
   function veTS() {
-    const p = S.thamSo, chung = [['luongCoSo', 't', 'Lương cơ sở'], ['pcNhaGiao', 'h', 'Phụ cấp nhà giáo'], ['dgGio', 't', 'Đơn giá giờ giảng, giờ phục vụ'], ['dgNC', 't', 'Đơn giá nghiên cứu'], ['dgGioVuot', 't', 'Đơn giá giờ giảng vượt'], ['dgNCVuot', 't', 'Đơn giá nghiên cứu vượt'], ['dgGioCu', 't', 'Đơn giá giờ giảng theo quy định cũ'], ['soThang', 'h', 'Số tháng chia giờ giảng'], ['gioHC', 'h', 'Giờ phục vụ của chuyên viên'], ['phanChinh', 'h', 'Phần riêng của tác giả chính']];
+    const p = S.thamSo, chung = [['luongCoSo', 't', 'Lương cơ sở'], ['pcNhaGiao', 'h', 'Phụ cấp nhà giáo'], ['dgGio', 't', 'Đơn giá giờ giảng, giờ phục vụ'], ['dgNC', 't', 'Đơn giá nghiên cứu'], ['dgGioVuot', 't', 'Đơn giá giờ giảng vượt'], ['dgNCVuot', 't', 'Đơn giá nghiên cứu vượt'], ['dgGioCu', 't', 'Đơn giá giờ giảng theo quy định cũ'], ['tyLeBH', 'h', 'Tỷ lệ bảo hiểm, công đoàn'], ['soThang', 'h', 'Số tháng chia giờ giảng'], ['gioHC', 'h', 'Giờ phục vụ của chuyên viên'], ['phanChinh', 'h', 'Phần riêng của tác giả chính']];
     $('#p-ts').innerHTML = `<div class="hai"><div class="o"><h2>Mức chung</h2><div class="luoi">${chung.map(([k, l, t]) => oSo('thamSo.' + k, l, t)).join('')}</div></div>
       <div><div class="o"><h2>Hệ số nghiên cứu</h2><div class="luoi">${Object.entries(TEN_NC).map(([k, t]) => oSo('thamSo.heSoNC.' + k, 'h', t)).join('')}</div></div>
       <div class="o"><h2>Lương chức danh, đồng/tháng</h2><div class="luoi">${Object.entries(TEN_CD).map(([k, t]) => oSo('thamSo.luongCD.' + k, 't', t)).join('')}</div></div></div></div>
@@ -143,15 +148,15 @@
     const B = "'Bảng lương'!", ss = [h(['STT', 'Họ và tên', 'Giảng dạy mới', 'Nghiên cứu mới', 'Phục vụ mới', 'Chức danh mới', 'Giảng dạy cũ', 'Nghiên cứu cũ', 'Phục vụ cũ', 'Chức danh cũ', 'Chênh lệch tháng', 'Chênh lệch năm'])];
     S.nguoi.forEach((n, j) => { const r = kq[j], i = n0 + j; ss.push([{ k: 'g', v: j + 1 }, c(n.ten), tn(r.gd, `${B}L${i}`), tn(r.nc, `${B}N${i}`), tn(r.pv, `${B}Q${i}`), tn(r.cd, `${B}R${i}`), tn(r.cu.gd), tn(r.cu.nc), tn(r.cu.pv), tn(r.cu.cd), tn(r.chenh.tong, `SUM(C${i}:F${i})-SUM(G${i}:J${i})`), tn(r.chenh.tong * 12, `K${i}*12`)]); });
     if (!S.khongCong) ss.push(hangTong(12, { C: t.gd, D: t.nc, E: t.pv, F: t.cd, G: t.cu.gd, H: t.cu.nc, I: t.cu.pv, J: t.cu.cd, K: t.chenh.tong, L: t.chenh.tong * 12 }));
-    const C = "'So với phương án cũ'!", hn = [h(['STT', 'Họ và tên', 'Lương 12 tháng mới', 'Bổ sung mới', 'Tổng năm mới', 'Lương 12 tháng cũ', 'Giờ giảng vượt cũ', 'Hỗ trợ bài báo, sáng chế cũ', 'Bổ sung cũ', 'Tổng năm cũ', 'Chênh lệch năm', 'Chênh bình quân tháng'])];
-    S.nguoi.forEach((n, j) => { const r = kq[j], u = r.cuNam, i = n0 + j; hn.push([{ k: 'g', v: j + 1 }, c(n.ten), tn(r.nam, `${B}X${i}`), r.coBoSung ? tn(r.boSung, `${B}Z${i}`) : tn(0), tn(r.moiNam, `C${i}+D${i}`), tn(u.luong, `(${B}J${i}+SUM(${C}G${i}:J${i}))*12`), tn(u.vuotGD), tn(u.sanPham), tn(u.boSung), tn(u.tong, `SUM(F${i}:I${i})`), tn(r.chenhNam, `E${i}-J${i}`), tn(r.chenhNam / 12, `K${i}/12`)]); });
-    if (!S.khongCong) { const g = f => kq.reduce((x, r) => x + f(r), 0); hn.push(hangTong(12, { C: t.nam, D: g(r => (r.coBoSung ? r.boSung : 0)), E: g(r => r.moiNam), F: g(r => r.cuNam.luong), G: g(r => r.cuNam.vuotGD), H: g(r => r.cuNam.sanPham), I: g(r => r.cuNam.boSung), J: g(r => r.cuNam.tong), K: g(r => r.chenhNam), L: g(r => r.chenhNam) / 12 })); }
+    const C = "'So với phương án cũ'!", hn = [h(['STT', 'Họ và tên', 'Lương 12 tháng mới', 'Bổ sung mới', 'Tổng năm mới', 'Lương 12 tháng cũ', 'Giờ giảng vượt cũ', 'Hỗ trợ bài báo, sáng chế cũ', 'Bổ sung cũ', 'Tổng năm cũ', 'Chênh lệch năm'])];
+    S.nguoi.forEach((n, j) => { const r = kq[j], u = r.cuNam, i = n0 + j; hn.push([{ k: 'g', v: j + 1 }, c(n.ten), tn(r.nam, `${B}X${i}`), r.coBoSung ? tn(r.boSung, `${B}Z${i}`) : tn(0), tn(r.moiNam, `C${i}+D${i}`), tn(u.luong, `(${B}J${i}+SUM(${C}G${i}:J${i}))*12`), tn(u.vuotGD), tn(u.sanPham), tn(u.boSung), tn(u.tong, `SUM(F${i}:I${i})`), tn(r.chenhNam, `E${i}-J${i}`)]); });
+    if (!S.khongCong) { const g = f => kq.reduce((x, r) => x + f(r), 0); hn.push(hangTong(11, { C: t.nam, D: g(r => (r.coBoSung ? r.boSung : 0)), E: g(r => r.moiNam), F: g(r => r.cuNam.luong), G: g(r => r.cuNam.vuotGD), H: g(r => r.cuNam.sanPham), I: g(r => r.cuNam.boSung), J: g(r => r.cuNam.tong), K: g(r => r.chenhNam) })); }
     const ts = [h(['STT', 'Tham số', 'Giá trị']), ...[...dongChung, ...Object.entries(TEN_NC).map(([k, x]) => ['Hệ số nghiên cứu, ' + x[0].toLowerCase() + x.slice(1), p.heSoNC[k], 's']), ...Object.entries(TEN_CD).map(([k, x]) => ['Lương chức danh ' + x.toLowerCase(), p.luongCD[k], 'n'])].map(([a, b, k], i) => [{ k: 'g', v: i + 1 }, c(a), { k, v: b }])];
     const vt = [h(['STT', 'Vị trí', 'Hệ số vị trí', 'Tỷ lệ định mức', 'Giờ giảng một năm', 'Giờ phục vụ một tháng']), ...p.viTri.map((v, i) => [{ k: 'g', v: i + 1 }, c(v.ten), tn(v.heSo, 0, 's'), tn(v.tyLe, 0, 's'), tn(v.gioGD, 0, 's'), tn(v.gioPV, 0, 's')])];
     return Xlsx.ghi([
       { ten: 'Bảng lương', tieuDe: 'BẢNG TÍNH LƯƠNG THEO VỊ TRÍ', rong: [5, 24, 26, 12, 16, 8, 9, 8, 9, 13, 8, 12, 9, 12, 8, 8, 13, 13, 14, 9, 10, 13, 14, 15, 9, 14], hang: luong },
       { ten: 'So với phương án cũ', tieuDe: 'CHÊNH LỆCH SO VỚI PHƯƠNG ÁN CŨ', rong: [5, 26, 13, 13, 14, 14, 13, 13, 14, 14, 15, 16], hang: ss },
-      { ten: 'Hai quy định cả năm', tieuDe: 'SO SÁNH TỔNG THU NHẬP CẢ NĂM THEO HAI QUY ĐỊNH', rong: [5, 26, 15, 14, 15, 15, 14, 15, 14, 15, 15, 14], hang: hn },
+      { ten: 'Hai quy định cả năm', tieuDe: 'SO SÁNH TỔNG THU NHẬP CẢ NĂM THEO HAI QUY ĐỊNH', rong: [5, 26, 15, 14, 15, 15, 14, 15, 14, 15, 15], hang: hn },
       { ten: 'Tham số', tieuDe: 'THAM SỐ TÍNH LƯƠNG', rong: [6, 50, 18], hang: ts, doc: true },
       { ten: 'Định mức vị trí', tieuDe: 'ĐỊNH MỨC THEO VỊ TRÍ', rong: [6, 56, 12, 12, 14, 14], hang: vt, doc: true },
     ]);

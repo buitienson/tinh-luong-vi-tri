@@ -15,10 +15,11 @@ Trang tĩnh, chạy trong trình duyệt. File Excel được đọc trên máy 
 
 Khi nhập bài báo, sáng chế trong năm, hệ số của người đó ở mỗi sản phẩm = hệ số sản phẩm × (1/3 nếu là tác giả chính + 2/3 ÷ số tác giả). Hệ số nghiên cứu vượt = tổng hệ số trong năm − định mức.
 
-Vị trí lấy theo chức vụ; người không giữ chức vụ lấy theo chức danh. So sánh theo tháng chỉ tính phần trong định mức. So sánh cả năm dùng cùng số liệu cho hai quy định:
+Vị trí lấy theo chức vụ; người không giữ chức vụ lấy theo chức danh. So sánh theo tháng gồm phần trong định mức và giờ giảng vượt; nghiên cứu vượt, hỗ trợ bài báo, sáng chế và thu nhập bổ sung tính theo năm. Bảo hiểm, công đoàn = tỷ lệ × (hệ số lương + phụ cấp chức vụ) × lương cơ sở × (1 + thâm niên). So sánh cả năm dùng cùng số liệu cho hai quy định:
 
 - Mới = tổng năm + thu nhập bổ sung.
 - Cũ = lương tháng × 12 + giờ giảng vượt × đơn giá cũ × 12 + tiền hỗ trợ từng bài báo, sáng chế × phần của tác giả + thu nhập bổ sung cũ. Người khối quản lý không có tiền giờ giảng vượt theo quy định cũ.
+- Khoản quản lý cũ = hệ số quản lý × đơn giá × ngày công; chuyên viên = đơn giá giờ × 8 × ngày công. Không nhập hai hệ số này thì lấy số tiền nhập tay hoặc số trong file.
 - Chưa nhập thu nhập bổ sung cũ thì bỏ khoản này ở cả hai bên.
 
 ## File

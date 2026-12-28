@@ -2,7 +2,7 @@
 // Số ví dụ tự đặt, không lấy từ tài liệu nào.
 const MAU = {
   thamSo: {
-    luongCoSo: 2000000, pcNhaGiao: 0.28, dgGio: 100000, dgNC: 8000000, dgGioVuot: 110000, dgNCVuot: 9100000, dgGioCu: 91000,
+    luongCoSo: 2000000, pcNhaGiao: 0.28, dgGio: 100000, dgNC: 8000000, dgGioVuot: 110000, dgNCVuot: 9100000, dgGioCu: 91000, tyLeBH: 0.095,
     soThang: 12, gioHC: 150, phanChinh: 1 / 3,
     heSoNC: { gs: 0.71, pgs: 0.62, tsChinh: 0.55, ts: 0.46, thsChinh: 0.37, ths: 0.31 },
     luongCD: { ts: 5000000, pgs: 6200000, gs: 8100000, ths: 0, khac: 0 },
