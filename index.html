@@ -21,6 +21,7 @@
       <label class="nut chinh" for="file">Mở file Excel</label>
       <input type="file" id="file" accept=".xlsx" class="an-mat">
       <button class="nut" id="xuat" type="button">Xuất Excel</button>
+      <button class="nut" id="mo-rieng" type="button" hidden>Phần riêng</button>
     </div>
   </div>
   <nav class="khung" role="tablist" aria-label="Nội dung">
@@ -31,6 +32,10 @@
   </nav>
 </header>
 <p id="bao" class="khung" role="status"></p>
+<dialog id="hop-khoa" aria-labelledby="ten-khoa"><form id="form-khoa"><h2 id="ten-khoa">Phần riêng</h2>
+  <label class="tr">Mật khẩu<input type="password" id="mat-khau" autocomplete="current-password" autocapitalize="off" spellcheck="false" required></label>
+  <p id="bao-khoa" class="am" role="alert"></p>
+  <div class="nut-dau"><button class="nut chinh" type="submit">Mở</button><button class="nut" type="button" id="dong-khoa">Đóng</button></div></form></dialog>
 <main class="khung">
   <section id="p-tinh" role="tabpanel" aria-labelledby="tab-tinh"></section>
   <section id="p-ds" role="tabpanel" aria-labelledby="tab-ds" hidden></section>
@@ -41,6 +46,7 @@
 <script src="mau.js"></script>
 <script src="xlsx.js"></script>
 <script src="nap.js"></script>
+<script src="rieng.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

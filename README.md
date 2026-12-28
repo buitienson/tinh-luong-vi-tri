@@ -1,6 +1,6 @@
 # Tính lương theo vị trí
 
-Trang tĩnh, chạy trong trình duyệt. File Excel được đọc trên máy người dùng; trang chặn mọi kết nối ra ngoài bằng `connect-src 'none'`. Kho không chứa danh sách, đơn giá, định mức thật; `mau.js` là số tự đặt.
+Trang tĩnh, chạy trong trình duyệt. File Excel được đọc trên máy người dùng; trang chặn mọi kết nối ra ngoài bằng `connect-src 'none'`. Kho không chứa danh sách, đơn giá, định mức thật; `mau.js` là số tự đặt, `rieng.js` chỉ mở được bằng mật khẩu.
 
 ## Cách tính một tháng
 
@@ -25,6 +25,8 @@ Vị trí lấy theo chức vụ; người không giữ chức vụ lấy theo c
 | `nap.js` | Đọc file Excel dự toán, tính lại và đối chiếu từng ô |
 | `xlsx.js` | Đọc, ghi .xlsx |
 | `app.js` | Giao diện |
+| `rieng.js` | Phần riêng đã mã hoá (AES-GCM, khoá từ mật khẩu) |
+| `ma-hoa.mjs` | Tạo `rieng.js` từ dữ liệu và mật khẩu để ngoài kho |
 | `kiem-kho.py` | Quét tên người và số của file Excel trong kho, chạy trước mỗi lần push |
 
 Thử trên máy: `python3 -m http.server`. Phát hành: push nhánh `main`, GitHub Pages tự cập nhật.

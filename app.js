@@ -84,8 +84,8 @@
     const nhom = ['Quản lý', 'Giảng dạy', 'Chuyên viên'].map(k => [k, kq.filter((_, i) => khoi(S.nguoi[i]) === k)]).filter(x => x[1].length);
     $('#p-ds').innerHTML = `<div class="o cuon"><table><caption>Từng người, đồng/tháng</caption>${dau('Họ và tên')}<tbody>
       ${S.nguoi.map((n, i) => `<tr><td class="xuong ten"><button class="lien" type="button" data-ai="${i}">${ne(n.ten)}</button><small>${ne(n.chucVu || n.chucDanh)}</small></td>${o(kq[i])}</tr>`).join('')}
-      <tr class="dam"><td>Tổng cộng</td>${o(t)}</tr></tbody></table></div>
-      <div class="o cuon"><table><caption>Theo khối, đồng/tháng</caption>${dau('Khối')}<tbody>${nhom.map(([k, ds]) => { const c = cong(ds); return `<tr><td>${k}<small>${ds.length} người, ${hs(Math.round(c.tong / (t.tong || 1) * 1000) / 10)}% quỹ lương</small></td>${o(c)}</tr>`; }).join('')}</tbody></table></div>`;
+      ${S.khongCong ? '' : `<tr class="dam"><td>Tổng cộng</td>${o(t)}</tr>`}</tbody></table></div>
+      ${S.khongCong ? '' : `<div class="o cuon"><table><caption>Theo khối, đồng/tháng</caption>${dau('Khối')}<tbody>${nhom.map(([k, ds]) => { const c = cong(ds); return `<tr><td>${k}<small>${ds.length} người, ${hs(Math.round(c.tong / (t.tong || 1) * 1000) / 10)}% quỹ lương</small></td>${o(c)}</tr>`; }).join('')}</tbody></table></div>`}`;
   }
 
   function veTS() {
@@ -127,10 +127,10 @@
         tn(n.gioVuot, 0, 's'), tn(r.hsNCVuot, 0, 's'), tn(r.vuot, `T${i}*${T}8+U${i}*${T}9`), tn(r.tong, `S${i}+V${i}`), tn(r.nam, `W${i}*12`), tn(n.hkpi, 0, 's'), tn(r.boSung, `Y${i}*(L${i}+N${i}+Q${i}+V${i})*12`)]);
     });
     const hangTong = (dai, m) => Array.from({ length: dai }, (_, i) => { const k = Xlsx.cot(i); return i === 1 ? { k: 'C', v: 'Tổng cộng' } : k in m ? { k: 'N', v: m[k], f: `SUM(${k}${n0}:${k}${n1})` } : { k: 'C', v: '' }; });
-    luong.push(hangTong(26, { J: t.luongCB, L: t.gd, N: t.nc, Q: t.pv, R: t.cd, S: t.trongDM, V: t.vuot, W: t.tong, X: t.nam, Z: t.boSung }));
+    if (!S.khongCong) luong.push(hangTong(26, { J: t.luongCB, L: t.gd, N: t.nc, Q: t.pv, R: t.cd, S: t.trongDM, V: t.vuot, W: t.tong, X: t.nam, Z: t.boSung }));
     const B = "'Bảng lương'!", ss = [h(['STT', 'Họ và tên', 'Giảng dạy mới', 'Nghiên cứu mới', 'Phục vụ mới', 'Chức danh mới', 'Giảng dạy cũ', 'Nghiên cứu cũ', 'Phục vụ cũ', 'Chức danh cũ', 'Chênh lệch tháng', 'Chênh lệch năm'])];
     S.nguoi.forEach((n, j) => { const r = kq[j], i = n0 + j; ss.push([{ k: 'g', v: j + 1 }, c(n.ten), tn(r.gd, `${B}L${i}`), tn(r.nc, `${B}N${i}`), tn(r.pv, `${B}Q${i}`), tn(r.cd, `${B}R${i}`), tn(r.cu.gd), tn(r.cu.nc), tn(r.cu.pv), tn(r.cu.cd), tn(r.chenh.tong, `SUM(C${i}:F${i})-SUM(G${i}:J${i})`), tn(r.chenh.tong * 12, `K${i}*12`)]); });
-    ss.push(hangTong(12, { C: t.gd, D: t.nc, E: t.pv, F: t.cd, G: t.cu.gd, H: t.cu.nc, I: t.cu.pv, J: t.cu.cd, K: t.chenh.tong, L: t.chenh.tong * 12 }));
+    if (!S.khongCong) ss.push(hangTong(12, { C: t.gd, D: t.nc, E: t.pv, F: t.cd, G: t.cu.gd, H: t.cu.nc, I: t.cu.pv, J: t.cu.cd, K: t.chenh.tong, L: t.chenh.tong * 12 }));
     const ts = [h(['STT', 'Tham số', 'Giá trị']), ...[...dongChung, ...Object.entries(TEN_NC).map(([k, x]) => ['Hệ số nghiên cứu, ' + x[0].toLowerCase() + x.slice(1), p.heSoNC[k], 's']), ...Object.entries(TEN_CD).map(([k, x]) => ['Lương chức danh ' + x.toLowerCase(), p.luongCD[k], 'n'])].map(([a, b, k], i) => [{ k: 'g', v: i + 1 }, c(a), { k, v: b }])];
     const vt = [h(['STT', 'Vị trí', 'Hệ số vị trí', 'Tỷ lệ định mức', 'Giờ giảng một năm', 'Giờ phục vụ một tháng']), ...p.viTri.map((v, i) => [{ k: 'g', v: i + 1 }, c(v.ten), tn(v.heSo, 0, 's'), tn(v.tyLe, 0, 's'), tn(v.gioGD, 0, 's'), tn(v.gioPV, 0, 's')])];
     return Xlsx.ghi([
@@ -180,6 +180,8 @@
     else if (x.id === 'bo') { S.nguoi.splice(S.chon, 1); S.chon = Math.max(0, S.chon - 1); veTinh(); }
     else if (x.id === 'them-sp') { const n = S.nguoi[S.chon]; (n.sanPham ||= []).push({ ten: `Bài báo ${n.sanPham.length + 1}`, heSo: 0, tacGia: 1, chinh: true }); veTinh(); }
     else if (x.dataset.boSp) { S.nguoi[S.chon].sanPham.splice(+x.dataset.boSp, 1); veTinh(); }
+    else if (x.id === 'mo-rieng') $('#hop-khoa').showModal();
+    else if (x.id === 'dong-khoa') $('#hop-khoa').close();
     else if (x.id === 'xuat') { const a = document.createElement('a'); a.href = URL.createObjectURL(xuat()); a.download = 'bang-tinh-luong.xlsx'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9500); }
   });
   document.addEventListener('keydown', e => {
@@ -187,7 +189,24 @@
     const ds = [...document.querySelectorAll('[role=tab]:not([hidden])')], t = ds[(ds.indexOf(e.target) + (e.key === 'ArrowRight' ? 1 : -1) + ds.length) % ds.length];
     mo(t.id.slice(4)); t.focus();
   });
-  document.addEventListener('submit', e => e.preventDefault());
+  // Phần riêng: AES-GCM, khoá suy ra từ mật khẩu bằng PBKDF2. Giải mã trong trình duyệt, không lưu lại.
+  async function moKhoa(matKhau) {
+    const b = s => Uint8Array.from(atob(s), c => c.charCodeAt(0)), K = RIENG;
+    const goc = await crypto.subtle.importKey('raw', new TextEncoder().encode(matKhau.trim()), 'PBKDF2', false, ['deriveKey']);
+    const khoa = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: b(K.muoi), iterations: K.vong }, goc, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b(K.iv) }, khoa, b(K.du))));
+  }
+  document.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (e.target.id !== 'form-khoa') return;
+    $('#bao-khoa').textContent = 'Đang mở…';
+    try {
+      const d = await moKhoa($('#mat-khau').value);
+      S = { ...d, chon: 0, doiChieu: null, canhBao: [] };
+      $('#hop-khoa').close(); $('#mat-khau').value = ''; $('#bao-khoa').textContent = ''; bao(''); dau(); mo('tinh');
+    } catch { $('#bao-khoa').textContent = 'Mật khẩu không đúng.'; }
+  });
+  if (typeof RIENG !== 'undefined' && globalThis.crypto?.subtle) $('#mo-rieng').hidden = false;
 
   dau(); mo('tinh');
 })();
