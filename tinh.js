@@ -18,7 +18,8 @@ const Tinh = (() => {
   const timViTri = (ten, p) => { const k = chuan(ten); return p.viTri.find(v => chuan(v.ten) === k); };
 
   // Phần của một người trong sản phẩm: tác giả chính hưởng riêng một phần, phần còn lại chia đều cho mọi tác giả.
-  const phanSP = (s, p) => so(s.heSo) * ((s.chinh ? p.phanChinh : 0) + (1 - p.phanChinh) / Math.max(1, so(s.tacGia)));
+  const phanTG = (s, p) => (s.chinh ? p.phanChinh : 0) + (1 - p.phanChinh) / Math.max(1, so(s.tacGia));
+  const phanSP = (s, p) => so(s.heSo) * phanTG(s, p);
 
   function tinh(n, p) {
     const tenVT = n.chucVu || n.chucDanh, vt = timViTri(tenVT, p);
@@ -49,6 +50,13 @@ const Tinh = (() => {
     r.cu.tangThem = r.cu.gd + r.cu.nc + r.cu.pv + r.cu.cd;
     r.cu.tong = r.cu.tangThem + r.luongCB;
     r.chenh = { gd: r.gd - r.cu.gd, nc: r.nc - r.cu.nc, pv: r.pv - r.cu.pv, cd: r.cd - r.cu.cd, tong: r.tangThem - r.cu.tangThem };
+    // Cả năm, cùng số liệu theo hai quy định. Quy định cũ hỗ trợ từng sản phẩm một lần; cấp quản lý không có tiền giờ giảng.
+    // Chưa có mức thu nhập bổ sung cũ thì không cộng khoản này ở cả hai bên.
+    r.coBoSung = so(c.boSung) > 0;
+    r.moiNam = r.nam + (r.coBoSung ? r.boSung : 0);
+    r.cuNam = { luong: r.cu.tong * 12, vuotGD: n.quanLy ? 0 : so(n.gioVuot) * so(p.dgGioCu) * 12, sanPham: (n.sanPham || []).reduce((t, s) => t + so(s.hoTro) * phanTG(s, p), 0), boSung: so(c.boSung) };
+    r.cuNam.tong = r.cuNam.luong + r.cuNam.vuotGD + r.cuNam.sanPham + r.cuNam.boSung;
+    r.chenhNam = r.moiNam - r.cuNam.tong;
     return r;
   }
 

@@ -64,6 +64,7 @@ const Nap = (() => {
       soThang: hs.soThang, gioHC: hs.gioHC, phanChinh: MAU.thamSo.phanChinh, heSoNC: hs.heSoNC, luongCD, luongCDCu, viTri,
     };
     const nguoi = hL.ds.map(i => Object.assign(docNguoi(L, i, 'AC', 'AD'), { hang: i, gioVuot: L.so('U' + i), hsNCVuot: L.so('W' + i), hkpi: L.so('AA' + i) }));
+    if (sh.soSanh) thamSo.dgGioCu = sh.soSanh.so('AG2');
     const canhBao = [], doiChieu = [];
     if (hs.coSo.length > 1) canhBao.push('Lương cơ sở không thống nhất giữa các hàng: ' + hs.coSo.map(x => x.toLocaleString('vi-VN')).join('; ') + '.');
 

@@ -43,7 +43,7 @@ fieldset { border: 0; border-top: 1px solid var(--ke); margin: 18px 0 0; padding
 #them-sp { margin-top: 4px; }
 .sp { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; align-items: end; padding-bottom: 14px; margin-bottom: 12px; border-bottom: 1px solid var(--ke); }
 .ten-sp { grid-column: 1 / -1; }
-.sp .lien { justify-self: end; min-height: 44px; }
+.sp .lien { grid-column: 1 / -1; justify-self: end; min-height: 44px; }
 legend { font-weight: 600; padding: 0 8px 0 0; }
 table { width: 100%; border-collapse: collapse; }
 caption { text-align: left; font-weight: 600; font-size: 17px; padding-bottom: 10px; }
@@ -86,3 +86,4 @@ li + li { margin-top: 8px; }
   main.khung { padding-bottom: 96px; }
 }
 @media print { header .nut-dau, nav, .day { display: none; } body { background: #fff; } }
+@media (max-width: 480px) { #kq table.so-nam, #kq .so-nam th, #kq .so-nam td { font-size: 12px; } #kq .so-nam th, #kq .so-nam td { padding-left: 3px; padding-right: 3px; } }
